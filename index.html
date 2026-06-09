@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="LiteVSR: Unleashing the Potential of Frozen Diffusion Transformers for Video Super-Resolution.">
+  <meta name="keywords" content="LiteVSR, Video Super-Resolution, Diffusion Transformer, Frozen, Adapter">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiteVSR: Unleashing the Potential of Frozen Diffusion Transformers for Video Super-Resolution</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/academicons@1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/style.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">LiteVSR: Unleashing the Potential of Frozen Diffusion Transformers for Video Super-Resolution</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://yucao16.github.io/">Yu Cao</a><sup>1</sup>,&nbsp;</span>
+            <span class="author-block">
+              <a href="https://sites.google.com/view/ziquanliu">Ziquan Liu</a><sup>1</sup>,&nbsp;</span>
+            <span class="author-block">
+              <a href="https://zhangzhensong.github.io/">Zhensong Zhang</a><sup>2</sup>,&nbsp;</span>
+            <span class="author-block">
+              <a href="https://jiankangdeng.github.io/">Jiankang Deng</a><sup>3</sup>,&nbsp;</span>
+            <span class="author-block">
+              <a href="https://ssgong.github.io/">Shaogang Gong</a><sup>1</sup>,&nbsp;</span>
+            <span class="author-block">
+              <a href="https://scholar.google.com/citations?user=9a1PjCIAAAAJ&amp;hl=en">Jifei Song</a><sup>2</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Queen Mary University of London,&nbsp;&nbsp;</span>
+            <span class="author-block"><sup>2</sup>Huawei Darwin Research Center,&nbsp;&nbsp;</span>
+            <span class="author-block"><sup>3</sup>Imperial College London</span>
+          </div>
+
+          <div class="is-size-5 publication-authors" style="margin-top: 8px;">
+            <span class="publication-venue">ICML 2026</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Paper (arXiv PDF) -->
+              <span class="link-block">
+                <a href="https://arxiv.org/pdf/2606.09250"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <!-- Code -->
+              <span class="link-block">
+                <a href="https://github.com/YuCao16/LiteVSR"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <!-- BibTeX -->
+              <span class="link-block">
+                <a href="#BibTeX"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-quote-right"></i>
+                  </span>
+                  <span>BibTeX</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Teaser: LQ vs SR draggable slider -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <div class="slider-grid" id="slider-grid"></div>
+      <h2 class="subtitle has-text-centered">
+        <span class="dnerf">LiteVSR</span> turns low-quality videos into high-fidelity reconstructions
+        using a <i>completely frozen</i> Diffusion Transformer. Drag the handle to compare.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<!-- Abstract -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Video Super-Resolution (VSR) has benefited significantly from large-scale pre-trained video generators, which provide powerful priors for realistic detail synthesis. Existing methods, however, rely on fine-tuning the generative backbone, incurring substantial computational costs and risking catastrophic forgetting of learned priors. We reconsider how these priors can be exploited from a frequency perspective: pre-trained generators are inherently capable of synthesizing high-frequency details given structural guidance, while low-quality videos supply reliable low-frequency information. Since low-frequency content is largely domain-agnostic, a frozen generator can perform VSR directly when the input structure is properly aligned to its embedding space. Building on this insight, we propose <span class="dnerf">LiteVSR</span>, a minimalist framework that performs VSR using a completely frozen Diffusion Transformer (DiT) with a lightweight State-Aware Adapter. The adapter employs a dual-stream architecture that jointly processes static structural cues from the low-quality input and dynamic cues from intermediate denoising states through time-dependent cross-attention, enabling adaptive transition from structural alignment to texture refinement as denoising proceeds. LiteVSR achieves state-of-the-art restoration quality with only <b>12.68%</b> trainable parameters and <b>12 GPU-hours</b> of training on a single A100, while preserving compatibility with off-the-shelf fast sampling algorithms.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Method / Pipeline -->
+<section class="section" style="background: #fafafa;">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Method</h2>
+        <div class="content has-text-justified">
+          <p>
+            LiteVSR keeps the pre-trained DiT backbone <i>entirely frozen</i> and steers generation through a
+            lightweight <b>State-Aware Adapter</b>. The adapter contains two parallel streams &mdash; a
+            <i>Structural Stream</i> that extracts domain-agnostic layout from the low-quality input, and a
+            <i>Refinement Stream</i> that reads the current clean estimate &mdash; fused by a
+            time-modulated cross-attention layer. As denoising proceeds, attention shifts progressively from
+            structural alignment to texture refinement.
+          </p>
+        </div>
+        <figure class="image">
+          <img src="./static/images/diagram.svg" alt="LiteVSR pipeline">
+        </figure>
+      </div>
+    </div>
+
+    <div class="columns is-centered" style="margin-top: 24px;">
+      <div class="column has-text-centered">
+        <p class="title is-4" style="color: hsl(204, 86%, 53%);">Frozen DiT</p>
+        <p>All backbone blocks remain entirely frozen.</p>
+      </div>
+      <div class="column has-text-centered">
+        <p class="title is-4" style="color: hsl(204, 86%, 53%);">12.68%</p>
+        <p>Trainable parameters only.</p>
+      </div>
+      <div class="column has-text-centered">
+        <p class="title is-4" style="color: hsl(204, 86%, 53%);">12 GPU-h</p>
+        <p>Training on a single A100.</p>
+      </div>
+      <div class="column has-text-centered">
+        <p class="title is-4" style="color: hsl(204, 86%, 53%);">Plug-and-play</p>
+        <p>Compatible with off-the-shelf fast sampling.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Quantitative Results -->
+<section class="section">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Quantitative Results</h2>
+        <div class="content has-text-justified">
+          <p>
+            Quantitative comparison on REDS4, UDM10, SPMCS, YouHQ40 (synthetic), and VideoLQ (real-world).
+            Best results are in <b>bold</b>; second-best are <u>underlined</u>.
+          </p>
+        </div>
+        <div class="table-container">
+          <table class="table is-bordered is-narrow is-hoverable is-fullwidth has-text-centered quant-table">
+            <thead>
+              <tr>
+                <th>Dataset</th>
+                <th>Metric</th>
+                <th>Upscale-A-Video</th>
+                <th>MGLD-VSR</th>
+                <th>STAR</th>
+                <th>FlashVSR</th>
+                <th>DOVE</th>
+                <th>DiffVSR</th>
+                <th>LiteVSR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- REDS4 -->
+              <tr><td rowspan="7"><b>REDS4</b></td>
+                  <td>PSNR&nbsp;&uarr;</td><td>20.22</td><td>21.90</td><td><u>21.37</u></td><td>20.67</td><td><b>23.08</b></td><td>21.08</td><td>21.10</td></tr>
+              <tr><td>LPIPS&nbsp;&darr;</td><td>0.4731</td><td>0.3190</td><td>0.4349</td><td><u>0.3202</u></td><td>0.3732</td><td>0.3677</td><td><b>0.3081</b></td></tr>
+              <tr><td>DISTS&nbsp;&darr;</td><td>0.2539</td><td><u>0.1325</u></td><td>0.1763</td><td><b>0.1315</b></td><td>0.1982</td><td>0.1552</td><td>0.1359</td></tr>
+              <tr><td>CLIPIQA&nbsp;&uarr;</td><td>0.2042</td><td>0.2970</td><td>0.2045</td><td><u>0.3186</u></td><td>0.3017</td><td>0.2877</td><td><b>0.3748</b></td></tr>
+              <tr><td>DOVER&nbsp;&uarr;</td><td>0.2853</td><td>0.3376</td><td>0.3320</td><td><u>0.3451</u></td><td>0.3402</td><td>0.3019</td><td><b>0.3622</b></td></tr>
+              <tr><td>NIQE&nbsp;&darr;</td><td>5.2102</td><td>3.5366</td><td>4.5904</td><td><u>2.9378</u></td><td>4.9108</td><td>3.1590</td><td><b>2.6938</b></td></tr>
+              <tr><td>MUSIQ&nbsp;&uarr;</td><td>39.95</td><td>60.87</td><td>43.15</td><td>62.74</td><td>57.07</td><td><u>64.71</u></td><td><b>65.99</b></td></tr>
+
+              <!-- UDM10 -->
+              <tr><td rowspan="7"><b>UDM10</b></td>
+                  <td>PSNR&nbsp;&uarr;</td><td>22.76</td><td>23.96</td><td><u>24.15</u></td><td>23.32</td><td><b>25.74</b></td><td>22.34</td><td>23.01</td></tr>
+              <tr><td>LPIPS&nbsp;&darr;</td><td>0.4246</td><td>0.3231</td><td>0.4069</td><td><u>0.2738</u></td><td><b>0.2759</b></td><td>0.3341</td><td>0.3266</td></tr>
+              <tr><td>DISTS&nbsp;&darr;</td><td>0.2427</td><td><u>0.1533</u></td><td>0.2107</td><td><b>0.1354</b></td><td>0.1537</td><td>0.1799</td><td>0.1640</td></tr>
+              <tr><td>CLIPIQA&nbsp;&uarr;</td><td>0.2515</td><td>0.4286</td><td>0.2214</td><td>0.4958</td><td><u>0.5348</u></td><td>0.3550</td><td><b>0.5580</b></td></tr>
+              <tr><td>DOVER&nbsp;&uarr;</td><td>0.2484</td><td>0.3899</td><td>0.2270</td><td>0.4618</td><td>0.4673</td><td>0.4400</td><td><b>0.5150</b></td></tr>
+              <tr><td>NIQE&nbsp;&darr;</td><td>6.3404</td><td>3.9219</td><td>6.0595</td><td><u>3.9426</u></td><td>5.1821</td><td>4.8054</td><td><b>3.8333</b></td></tr>
+              <tr><td>MUSIQ&nbsp;&uarr;</td><td>35.89</td><td>60.71</td><td>32.56</td><td><u>67.51</u></td><td>65.11</td><td>57.40</td><td><b>70.02</b></td></tr>
+
+              <!-- SPMCS -->
+              <tr><td rowspan="7"><b>SPMCS</b></td>
+                  <td>PSNR&nbsp;&uarr;</td><td>19.09</td><td><u>20.78</u></td><td>20.44</td><td>20.33</td><td><b>21.75</b></td><td>19.93</td><td>19.76</td></tr>
+              <tr><td>LPIPS&nbsp;&darr;</td><td>0.5230</td><td>0.4046</td><td>0.4826</td><td><b>0.3536</b></td><td><u>0.3682</u></td><td>0.4232</td><td>0.3808</td></tr>
+              <tr><td>DISTS&nbsp;&darr;</td><td>0.3151</td><td>0.2074</td><td>0.2546</td><td><u>0.1949</u></td><td>0.1973</td><td>0.2978</td><td><b>0.1917</b></td></tr>
+              <tr><td>CLIPIQA&nbsp;&uarr;</td><td>0.3190</td><td>0.4616</td><td>0.3206</td><td>0.4823</td><td><u>0.5681</u></td><td>0.4021</td><td><b>0.5726</b></td></tr>
+              <tr><td>DOVER&nbsp;&uarr;</td><td>0.2126</td><td>0.3091</td><td>0.2745</td><td><u>0.4065</u></td><td>0.3800</td><td>0.3448</td><td><b>0.4093</b></td></tr>
+              <tr><td>NIQE&nbsp;&darr;</td><td>5.7175</td><td>3.7654</td><td>5.7116</td><td><u>3.5318</u></td><td>4.9439</td><td>4.5756</td><td><b>3.4324</b></td></tr>
+              <tr><td>MUSIQ&nbsp;&uarr;</td><td>41.52</td><td>65.41</td><td>44.72</td><td><u>70.33</u></td><td>69.83</td><td>67.24</td><td><b>70.42</b></td></tr>
+
+              <!-- YouHQ40 -->
+              <tr><td rowspan="7"><b>YouHQ40</b></td>
+                  <td>PSNR&nbsp;&uarr;</td><td>20.99</td><td>22.12</td><td><u>22.66</u></td><td>21.21</td><td><b>23.67</b></td><td>20.59</td><td>21.28</td></tr>
+              <tr><td>LPIPS&nbsp;&darr;</td><td>0.4964</td><td>0.3781</td><td>0.4747</td><td><b>0.3049</b></td><td><u>0.3377</u></td><td>0.3909</td><td>0.3842</td></tr>
+              <tr><td>DISTS&nbsp;&darr;</td><td>0.2529</td><td><u>0.1570</u></td><td>0.2120</td><td><b>0.1248</b></td><td>0.1639</td><td>0.1854</td><td>0.1816</td></tr>
+              <tr><td>CLIPIQA&nbsp;&uarr;</td><td>0.2846</td><td>0.4413</td><td>0.2560</td><td><u>0.5278</u></td><td>0.4919</td><td>0.3976</td><td><b>0.5741</b></td></tr>
+              <tr><td>DOVER&nbsp;&uarr;</td><td>0.3747</td><td>0.5019</td><td>0.3521</td><td>0.5766</td><td><u>0.5805</u></td><td>0.4769</td><td><b>0.5984</b></td></tr>
+              <tr><td>NIQE&nbsp;&darr;</td><td>6.5980</td><td><u>3.6783</u></td><td>6.3965</td><td>3.8682</td><td>4.9591</td><td>4.7449</td><td><b>3.5094</b></td></tr>
+              <tr><td>MUSIQ&nbsp;&uarr;</td><td>31.40</td><td>59.33</td><td>27.67</td><td><b>69.51</b></td><td>62.86</td><td>55.60</td><td><u>68.67</u></td></tr>
+
+              <!-- VideoLQ -->
+              <tr><td rowspan="4"><b>VideoLQ</b></td>
+                  <td>CLIPIQA&nbsp;&uarr;</td><td>0.2496</td><td><u>0.4524</u></td><td>0.2629</td><td>0.4236</td><td>0.3228</td><td>0.2895</td><td><b>0.4681</b></td></tr>
+              <tr><td>DOVER&nbsp;&uarr;</td><td>0.3107</td><td>0.3389</td><td>0.3961</td><td><b>0.5037</b></td><td>0.4592</td><td>0.4202</td><td><u>0.4846</u></td></tr>
+              <tr><td>NIQE&nbsp;&darr;</td><td>6.0349</td><td><u>3.8245</u></td><td>6.2112</td><td>3.8623</td><td>5.3030</td><td>4.7311</td><td><b>3.7600</b></td></tr>
+              <tr><td>MUSIQ&nbsp;&uarr;</td><td>27.07</td><td>49.07</td><td>33.94</td><td><u>56.14</u></td><td>44.69</td><td>44.94</td><td><b>59.05</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Qualitative Comparisons -->
+<section class="section" style="background: #fafafa;">
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Qualitative Comparisons</h2>
+        <figure class="image" style="margin-bottom: 2.5rem;">
+          <img src="./static/images/qualitative.svg" alt="Qualitative comparison across methods">
+        </figure>
+        <h3 class="title is-4" style="margin-top: 1rem;">Video Comparisons</h3>
+        <p class="content has-text-centered" style="color: #555; margin-bottom: 1.25rem;">
+          Drag the red box on either video to move it, and drag the bottom-right handle to resize.
+          The selected region is magnified across all methods below.
+        </p>
+        <div class="sync-group" id="psnr-samples"></div>
+        <div class="content has-text-justified" style="margin-top: 2rem;">
+          <p>
+            High PSNR does not imply high perceptual quality. The examples above illustrate how methods that
+            optimize fidelity (e.g.&nbsp;STAR, DOVE) often produce over-smoothed textures, while
+            <span class="dnerf">LiteVSR</span>, by leveraging a frozen generative prior, synthesizes
+            faithful high-frequency details.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- BibTeX -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <div class="bibtex-wrapper">
+      <button class="bibtex-copy" id="bibtex-copy-btn" title="Copy BibTeX" aria-label="Copy BibTeX">
+        <i class="fas fa-copy"></i>
+      </button>
+    <pre id="bibtex-code"><code>@article{cao2026litevsr,
+  author  = {Cao, Yu and Liu, Ziquan and Zhang, Zhensong and Deng, Jiankang and Gong, Shaogang and Song, Jifei},
+  title   = {LiteVSR: Unleashing the Potential of Frozen Diffusion Transformers for Video Super-Resolution},
+  journal = {arXiv preprint arXiv:2606.09250},
+  year    = {2026},
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://arxiv.org/pdf/2606.09250">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/YuCao16/LiteVSR" class="external-link">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            The source code is borrowed from the
+            <a href="https://github.com/nerfies/nerfies.github.io">Nerfies project page</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+// ============ LQ vs SR draggable slider ============
+const sliderPairs = [
+    { name: '043', lq: 'static/slider/043_lq.mp4', sr: 'static/slider/043_sr.mp4' },
+];
+
+function createSlider(pair) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'video-slider';
+    wrapper.innerHTML = `
+        <div class="slider-container">
+            <video class="slider-video bottom" loop muted playsinline autoplay><source src="${pair.sr}" type="video/mp4"></video>
+            <div class="slider-overlay">
+                <video class="slider-video top" loop muted playsinline autoplay><source src="${pair.lq}" type="video/mp4"></video>
+            </div>
+            <div class="slider-handle">
+                <div class="slider-line"></div>
+                <div class="slider-knob"><i class="fas fa-arrows-left-right"></i></div>
+                <div class="slider-line"></div>
+            </div>
+            <div class="slider-label left">LQ Input</div>
+            <div class="slider-label right">LiteVSR</div>
+        </div>
+    `;
+
+    const container = wrapper.querySelector('.slider-container');
+    const overlay = wrapper.querySelector('.slider-overlay');
+    const handle = wrapper.querySelector('.slider-handle');
+    const videoBottom = wrapper.querySelector('.bottom');
+    const videoTop = wrapper.querySelector('.top');
+
+    videoBottom.addEventListener('timeupdate', () => {
+        if (Math.abs(videoTop.currentTime - videoBottom.currentTime) > 0.1) {
+            videoTop.currentTime = videoBottom.currentTime;
+        }
+    });
+
+    let dragging = false;
+    function updatePosition(x) {
+        const rect = container.getBoundingClientRect();
+        let pos = (x - rect.left) / rect.width;
+        pos = Math.max(0, Math.min(1, pos));
+        overlay.style.width = (pos * 100) + '%';
+        handle.style.left = (pos * 100) + '%';
+    }
+    container.addEventListener('mousedown', (e) => { dragging = true; updatePosition(e.clientX); });
+    container.addEventListener('touchstart', (e) => { dragging = true; updatePosition(e.touches[0].clientX); }, {passive: true});
+    window.addEventListener('mousemove', (e) => { if (dragging) updatePosition(e.clientX); });
+    window.addEventListener('touchmove', (e) => { if (dragging) updatePosition(e.touches[0].clientX); }, {passive: true});
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('touchend', () => { dragging = false; });
+
+    function resizeTopVideo() {
+        const w = container.offsetWidth;
+        videoTop.style.width = w + 'px';
+        videoTop.style.maxWidth = 'none';
+    }
+    videoBottom.addEventListener('loadedmetadata', resizeTopVideo);
+    window.addEventListener('resize', resizeTopVideo);
+
+    overlay.style.width = '50%';
+    handle.style.left = '50%';
+    return wrapper;
+}
+
+const grid = document.getElementById('slider-grid');
+sliderPairs.forEach(pair => grid.appendChild(createSlider(pair)));
+
+
+// ============ Qualitative Comparisons (magnifier lens) ============
+const psnrSamples = ['000', '001'];
+
+function createLensGroup(name) {
+    const base = 'static/psnr_analysis/';
+    const methods = [
+        { key: 'lq',   label: 'LQ Input' },
+        { key: 'gt',   label: 'GT' },
+        { key: 'star', label: 'STAR' },
+        { key: 'dove', label: 'DOVE' },
+        { key: 'ours', label: 'LiteVSR (Ours)' },
+    ];
+
+    const set = document.createElement('div');
+    set.className = 'lens-set';
+
+    set.innerHTML = `
+        <div class="lens-top">
+            <div class="lens-source" data-key="lq">
+                <video class="lens-src-vid" loop muted playsinline><source src="${base}${name}_lq.mp4" type="video/mp4"></video>
+                <div class="lens-box"><div class="lens-resize"></div></div>
+                <span class="video-label">LQ Input</span>
+            </div>
+            <div class="lens-source" data-key="gt">
+                <video class="lens-src-vid" loop muted playsinline><source src="${base}${name}_gt.mp4" type="video/mp4"></video>
+                <div class="lens-box"><div class="lens-resize"></div></div>
+                <span class="video-label">GT</span>
+            </div>
+        </div>
+        <div class="lens-crops">
+            ${methods.map(m => `
+                <div class="lens-crop" data-method="${m.key}">
+                    <video class="lens-crop-vid" loop muted playsinline><source src="${base}${name}_${m.key}.mp4" type="video/mp4"></video>
+                    <span class="video-label">${m.label}</span>
+                </div>
+            `).join('')}
+        </div>
+        <div class="sync-controls">
+            <button class="button is-small is-rounded is-dark sync-play-btn"><i class="fas fa-play"></i>&nbsp;Play&nbsp;all</button>
+        </div>
+    `;
+
+    const sources   = set.querySelectorAll('.lens-source');
+    const srcVideos = set.querySelectorAll('.lens-src-vid');
+    const boxes     = set.querySelectorAll('.lens-box');
+    const crops     = set.querySelectorAll('.lens-crop');
+    const cropVids  = set.querySelectorAll('.lens-crop-vid');
+    const allVideos = set.querySelectorAll('video');
+    const playBtn   = set.querySelector('.sync-play-btn');
+
+    // Box state: top-left in normalized coords, size as fraction of source
+    let nx = 0.4, ny = 0.4;
+    let nf = 0.18;          // box is nf × nf of source (square in normalized coords)
+    const MIN_NF = 0.05;
+    const MAX_NF = 0.5;
+
+    function setSourceAspect() {
+        const v = srcVideos[0];
+        if (!v.videoWidth) return;
+        const ar = v.videoWidth + '/' + v.videoHeight;
+        set.style.setProperty('--src-aspect', ar);
+    }
+
+    function applyBox() {
+        boxes.forEach(b => {
+            b.style.left   = (nx * 100) + '%';
+            b.style.top    = (ny * 100) + '%';
+            b.style.width  = (nf * 100) + '%';
+            b.style.height = (nf * 100) + '%';
+        });
+        crops.forEach(crop => {
+            const v = crop.querySelector('video');
+            const Cw = crop.clientWidth;
+            const Ch = crop.clientHeight;
+            v.style.width  = (Cw / nf) + 'px';
+            v.style.height = (Ch / nf) + 'px';
+            v.style.left   = (-nx * Cw / nf) + 'px';
+            v.style.top    = (-ny * Ch / nf) + 'px';
+        });
+    }
+
+    function moveTo(clientX, clientY, srcEl) {
+        const rect = srcEl.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width;
+        const y = (clientY - rect.top)  / rect.height;
+        nx = Math.max(0, Math.min(1 - nf, x - nf / 2));
+        ny = Math.max(0, Math.min(1 - nf, y - nf / 2));
+        applyBox();
+    }
+
+    function resizeTo(clientX, clientY, srcEl) {
+        const rect = srcEl.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width;
+        const y = (clientY - rect.top)  / rect.height;
+        // square box: new size = max(dx, dy) from current top-left
+        const newF = Math.max(x - nx, y - ny);
+        nf = Math.max(MIN_NF, Math.min(MAX_NF, newF));
+        nx = Math.min(nx, 1 - nf);
+        ny = Math.min(ny, 1 - nf);
+        applyBox();
+    }
+
+    let mode = null;   // 'move' | 'resize' | null
+    let activeSrc = null;
+    sources.forEach(src => {
+        const handle = src.querySelector('.lens-resize');
+        handle.addEventListener('mousedown',  e => { mode = 'resize'; activeSrc = src; e.preventDefault(); e.stopPropagation(); });
+        handle.addEventListener('touchstart', e => { mode = 'resize'; activeSrc = src; e.stopPropagation(); }, {passive: true});
+
+        src.addEventListener('mousedown',  e => { if (mode === 'resize') return; mode = 'move'; activeSrc = src; moveTo(e.clientX, e.clientY, src); e.preventDefault(); });
+        src.addEventListener('touchstart', e => { if (mode === 'resize') return; mode = 'move'; activeSrc = src; const t = e.touches[0]; moveTo(t.clientX, t.clientY, src); }, {passive: true});
+    });
+
+    window.addEventListener('mousemove', e => {
+        if (!mode || !activeSrc) return;
+        if (mode === 'move')   moveTo  (e.clientX, e.clientY, activeSrc);
+        if (mode === 'resize') resizeTo(e.clientX, e.clientY, activeSrc);
+    });
+    window.addEventListener('touchmove', e => {
+        if (!mode || !activeSrc) return;
+        const t = e.touches[0];
+        if (mode === 'move')   moveTo  (t.clientX, t.clientY, activeSrc);
+        if (mode === 'resize') resizeTo(t.clientX, t.clientY, activeSrc);
+    }, {passive: true});
+    window.addEventListener('mouseup',  () => { mode = null; activeSrc = null; });
+    window.addEventListener('touchend', () => { mode = null; activeSrc = null; });
+    window.addEventListener('resize', applyBox);
+
+    srcVideos[0].addEventListener('loadedmetadata', () => { setSourceAspect(); applyBox(); });
+    allVideos.forEach(v => v.addEventListener('loadeddata', applyBox));
+
+    // Sync playback
+    const master = allVideos[0];
+    let playing = false;
+    master.addEventListener('seeked', () => {
+        if (master.currentTime < 0.1) {
+            allVideos.forEach((v, i) => { if (i > 0) v.currentTime = 0; });
+        }
+    });
+    playBtn.addEventListener('click', () => {
+        if (playing) {
+            allVideos.forEach(v => v.pause());
+            playBtn.innerHTML = '<i class="fas fa-play"></i>&nbsp;Play&nbsp;all';
+        } else {
+            allVideos.forEach(v => { v.currentTime = 0; });
+            setTimeout(() => allVideos.forEach(v => v.play()), 50);
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>&nbsp;Pause';
+        }
+        playing = !playing;
+    });
+
+    return set;
+}
+
+const psnrContainer = document.getElementById('psnr-samples');
+psnrSamples.forEach(name => psnrContainer.appendChild(createLensGroup(name)));
+
+
+// ============ BibTeX copy button ============
+(function() {
+    const btn = document.getElementById('bibtex-copy-btn');
+    const codeEl = document.querySelector('#bibtex-code code');
+    if (!btn || !codeEl) return;
+    btn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(codeEl.innerText);
+            btn.classList.add('is-copied');
+            btn.querySelector('i').classList.replace('fa-copy', 'fa-check');
+            setTimeout(() => {
+                btn.classList.remove('is-copied');
+                btn.querySelector('i').classList.replace('fa-check', 'fa-copy');
+            }, 1800);
+        } catch (e) {
+            console.error('Copy failed', e);
+        }
+    });
+})();
+</script>
+
+</body>
+</html>
