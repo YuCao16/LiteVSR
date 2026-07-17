@@ -1,3 +1,6 @@
+# Local-only tools (not part of the open-source release)
+tools/
+
 # macOS
 .DS_Store
 .AppleDouble

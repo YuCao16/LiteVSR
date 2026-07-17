@@ -1,0 +1,28 @@
+[project]
+name = "litevsr"
+version = "0.1.0"
+description = "LiteVSR: Unleashing the Potential of Frozen Diffusion Transformers for Video Super-Resolution"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Yu Cao", email = "yu.cao@qmul.ac.uk" },
+]
+
+dependencies = [
+    "torch>=2.4.0",
+    "torchvision>=0.19.0",
+    "numpy>=1.23.5,<2",
+    "diffusers>=0.31.0",
+    "einops",
+    "torch-ema",
+    "PyYAML",
+    "tqdm",
+    "imageio[ffmpeg]",
+    "av",
+]
+
+[project.optional-dependencies]
+flash = ["flash-attn>=2.5"]
+scipy = ["scipy>=1.7"]
+all = ["flash-attn>=2.5", "scipy>=1.7"]

@@ -1,0 +1,165 @@
+controlnet:
+  control_blocks: 30
+  copy_config:
+    cross_attention: false
+    ffn:
+      layer1: frozen
+      layer2: frozen
+    self_attention:
+      lora_components: []
+      lora_rank: 16
+      mode: lora
+  embedding:
+    attention:
+      num_heads: 24
+      window_size:
+      - -1
+      - -1
+    query_window_size:
+    - 1
+    - 16
+    - 16
+    refinement_unroll_range:
+    - 1
+    - 4
+    type: state_aware_attention
+    use_pred_clean_state: true
+  enabled: true
+  freeze_control_patch_embedding: false
+  zero_init_mode: zeros
+dataloader:
+  batch_size: 1
+  num_workers: 4
+  persistent_workers: true
+  pin_memory: true
+  val_batch_size: 1
+dataset:
+  train:
+    augmentation:
+      color_jitter:
+        brightness:
+        - 0.8
+        - 1.2
+        contrast:
+        - 0.8
+        - 1.2
+        enabled: true
+        hue:
+        - -0.05
+        - 0.05
+        saturation:
+        - 0.8
+        - 1.2
+      enabled: true
+      gamma:
+        enabled: true
+        range:
+        - 0.8
+        - 1.2
+      random_flip: true
+      random_rotate: true
+    crop_size: 512
+    degradation_type: realesrgan
+    enable_cache: false
+    null_text_ratio: 0.5
+    num_frames: 45
+    random_crop: true
+    random_start: true
+    root_folder: datasets/reds_dataset_train
+    scale: 4
+    steps_per_epoch: 2000
+  type: paired
+  val:
+    crop_size: null
+    degradation_type: realesrgan
+    enable_cache: true
+    null_text_ratio: 0.0
+    num_frames: 9
+    random_crop: false
+    random_start: false
+    root_folder: datasets/validation_set_adaptive
+    scale: 1
+diffusion:
+  fixed_time: 0.0
+  inference_start_t: 0.0
+  multi_input_type: noise_to_gt
+  multi_velocity_mode: fixed
+  one_step_mode: false
+  starting_noise_ratio: 0.0
+  t_sampling_mode: shifted_uniform
+  t_sampling_params:
+    shift: 5.0
+  time_strategy: fixed
+experiment:
+  name: wan2_2_5b_vsr
+  output_dir: experiments/wan2_2_5b_vsr
+  seed: 42
+lightning:
+  accelerator: gpu
+  accumulate_grad_batches: 8
+  check_val_every_n_epoch: 100
+  checkpoint:
+    every_n_epochs: 5
+    filename: epoch={epoch:02d}-loss={val/loss:.4f}
+    mode: min
+    monitor: val/loss
+    save_last: true
+    save_top_k: 0
+  devices: auto
+  enable_checkpointing: true
+  enable_model_summary: true
+  enable_progress_bar: true
+  gradient_clip_val: 1.0
+  log_every_n_steps: 100
+  logger:
+    name: wan2_2_5b_vsr
+    version: null
+  max_epochs: 50
+  num_sanity_val_steps: 10
+  precision: bf16-mixed
+loss:
+- space: latent
+  type: l2
+  use_preconditioning: true
+  weight: 1.0
+  weighting_scheme: sigma_sqrt
+model:
+  checkpoint_dir: checkpoints/Wan2.2-TI2V-5B
+  checkpoint_path: null
+  type: wan2_2_ti2v_5b
+  vae_path: checkpoints/Wan2.2-TI2V-5B/Wan2.2_VAE.pth
+training:
+  betas:
+  - 0.9
+  - 0.999
+  compile_vae: false
+  control_dropout_ratio: 0.0
+  ema_decay: 0.9999
+  learning_rate: 5e-5
+  lr_input_mask_ratio: 0.0
+  lr_scheduler: constant
+  min_lr: 1e-7
+  noisy_input_mask_ratio: 0.0
+  use_ema: true
+  weight_decay: 0.01
+validation:
+  eval_metrics:
+  - psnr
+  - ssim
+  - lpips
+  - dists
+  - clipiqa
+  - flow_warp
+  inference_shift: 5.0
+  mode: full
+  num_inference_steps: 15
+  save_intermediate_videos: false
+  save_videos: true
+  track_intermediate_steps: true
+wandb:
+  enabled: true
+  log_model: false
+  name: null
+  notes: null
+  project: WanVSR
+  tags: []
