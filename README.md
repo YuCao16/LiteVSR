@@ -1,3 +1,5 @@
+
+
 # LiteVSR: Unleashing the Potential of Frozen Diffusion Transformers for Video Super-Resolution
 
 [Yu Cao](https://yucao16.github.io/)<sup>1</sup>,
@@ -97,7 +99,7 @@ python scripts/infer.py \
   --upscale 4 --num_steps 5
 ```
 
-Common options: `--num_steps` (fewer = faster), `--tile_size H W` (spatial tiling for large inputs), `--upscale` (SR factor), `--crf` (output video quality, 0 = lossless, 23 = default). Run `python scripts/infer.py --help` for the full list.
+Common options: `--num_steps` (fewer = faster), `--tile_size H W` (spatial tiling for large inputs), `--upscale` (SR factor), `--crf` (output video quality, 0 = lossless, 23 = default), `--resume` (skip already processed videos). Run `python scripts/infer.py --help` for the full list.
 
 ## Reproducing Paper Results
 
